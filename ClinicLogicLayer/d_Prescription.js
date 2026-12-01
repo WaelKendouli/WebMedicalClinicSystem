@@ -1,6 +1,14 @@
 
 import * as objLoad from './h_LoadAndRender.js';
+import * as objCurrent from './CurrentObject.js';
 
+const objDoctor = objCurrent.GetCurrent("current_loggedIn_User");
+const objAppointment = objCurrent.GetCurrent("SelectedAppointment");
+const objMedicalRecord = objCurrent.GetCurrent("MedicalRecord");
+let objPrescription  = {
+
+
+}
 
 let MedicationCardID = 0;
 const UI = {

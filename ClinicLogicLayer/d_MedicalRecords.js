@@ -3,6 +3,21 @@ import * as Objspinner from './SpinnerHelper.js';
 import * as ObjActions from './h_CommonActionsModule.js';
 import * as ObjCurrent from './CurrentObject.js';
 
+function getRandomThreeDigit() {
+  return Math.floor(Math.random() * 900) + 100;
+}
+
+function getThreeRandomLetters() {
+  const letters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let result = '';
+  
+  for (let i = 0; i < 3; i++) {
+    const randomIndex = Math.floor(Math.random() * letters.length);
+    result += letters[randomIndex];
+  }
+  
+  return result;
+}
 
 const Spinners = {
     Main : "spnSaveChanges"
@@ -55,14 +70,16 @@ async function submitMedicalRecord(doctorID, patientID, appointmentID) {
             diagnosisID: 0,
             medicalRecordID: 0,
             conclution: conclusion,
-            icd10Code: "TEST-156"
+            icd10Code: `${getThreeRandomLetters()}-${getRandomThreeDigit()}`
         }
     };
 
    
     try {
         Objspinner.ShowSpinner(Spinners.Main);
-        await ObjActions.AddNewMedicalRecord(payload);
+       const data = await ObjActions.AddNewMedicalRecord(payload);
+       ObjCurrent.SetCurrent("MedicalRecord" , data);
+
     } catch (error) {
 
        throw new Error(error.message);
@@ -71,8 +88,11 @@ async function submitMedicalRecord(doctorID, patientID, appointmentID) {
     {
         Objspinner.HideSpinner(Spinners.Main);
     }
+    return true;
 }
 
 UI.btnSend.addEventListener("click" , async () => {
-    await submitMedicalRecord(CurrentDoctor.doctorID , Appointment.patientID , Appointment.appointmentID);
+  if (await submitMedicalRecord(CurrentDoctor.doctorID , Appointment.patientID , Appointment.appointmentID)) {
+    window.location.href = 'd_PrescriptionDetails.html';
+  }  
 });

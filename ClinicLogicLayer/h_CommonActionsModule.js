@@ -1,6 +1,5 @@
 // module for shared repetitive action between almost every Role
-
-import * as objCRUD from "./CRUDhelper.js"
+import * as objCRUD from "./CRUDhelper.js";
 
 export async function UpdateAppointementForPatient(patientID , newObj)
 {
@@ -25,7 +24,7 @@ try {
 
 export async function AddNewMedicalRecord(aggregatedObj) {
     try {
-       return await objCRUD.Post(aggregatedObj , "MedicalRecords" , "AddMedicalRecord");
+       return await objCRUD.PostWithDataReturned(aggregatedObj , "MedicalRecords" , "AddMedicalRecord");
     } catch (error) {
             throw new Error(error.message);
     }
