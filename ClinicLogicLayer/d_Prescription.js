@@ -1,6 +1,8 @@
 
 import * as objLoad from './h_LoadAndRender.js';
 import * as objCurrent from './CurrentObject.js';
+import * as objActions from './h_CommonActionsModule.js';
+
 
 const objDoctor = objCurrent.GetCurrent("current_loggedIn_User");
 const objAppointment = objCurrent.GetCurrent("SelectedAppointment");
@@ -9,7 +11,7 @@ const objMedicalRecord = objCurrent.GetCurrent("MedicalRecord");
 let objPrescription  = {
 prescriptionID : 0 ,
 medicalRecordID : objMedicalRecord.medicalRecordID ,
-liDescribedMedications : []
+liMedications : []
 }
 
 let MedicationCardID = 0;
@@ -245,18 +247,18 @@ function AddMedicationToPresciptionObject()
     id : 0 ,
     prescriptionID : 0 ,
     medicationID	:  Number(medOption.dataset.medicationId) ,
-dosage	: Number(UI.AddNewPrecription.txtDosage.value) ,
-frequncy : Number(UI.AddNewPrecription.txtFrequncy.value),
+dosage	: UI.AddNewPrecription.txtDosage.value ,
+frequncy : UI.AddNewPrecription.txtFrequncy.value,
 startDate	: UI.AddNewPrecription.txtStartDate.value ,
 endDate : UI.AddNewPrecription.txtEndDate.value
   }
 
-  if (!objPrescription.liDescribedMedications) {
+  if (!objPrescription.liMedications) {
     throw new Error("Array doesnt exist")
   }
 
-  objPrescription.liDescribedMedications.push(MedicationItem); 
-console.log(objPrescription.liDescribedMedications);
+  objPrescription.liMedications.push(MedicationItem); 
+console.log(objPrescription);
 
 }
 
@@ -297,9 +299,15 @@ AddMedicationToPresciptionObject();
 });
 
 
-UI.AddNewPrecription.btnSavePrescription.addEventListener("click" , (e) => {
+UI.AddNewPrecription.btnSavePrescription.addEventListener("click" ,async (e) => {
   e.preventDefault();
-  
+  if (await objActions.addNewPrescription(objPrescription) === true) {
+    console.log("Prescription was added successfully")
+  }
+  else
+  {
+    throw new Error("Adding new prescription has failed")    
+  }
 });
 
 document.addEventListener("DOMContentLoaded" , async function(){

@@ -30,3 +30,12 @@ export async function AddNewMedicalRecord(aggregatedObj) {
     }
 
 } 
+
+export async function addNewPrescription(PrescriptionObject)
+{
+    try {
+       return await objCRUD.Post(PrescriptionObject , "Prescription" , "AddNewPrescription");
+    } catch (error) {
+            throw new Error(error.message);
+    }
+}
