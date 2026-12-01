@@ -5,9 +5,11 @@ import * as objCurrent from './CurrentObject.js';
 const objDoctor = objCurrent.GetCurrent("current_loggedIn_User");
 const objAppointment = objCurrent.GetCurrent("SelectedAppointment");
 const objMedicalRecord = objCurrent.GetCurrent("MedicalRecord");
+
 let objPrescription  = {
-
-
+prescriptionID : 0 ,
+medicalRecordID : objMedicalRecord.medicalRecordID ,
+liDescribedMedications : []
 }
 
 let MedicationCardID = 0;
@@ -229,6 +231,35 @@ function renderMedicationCard(med) {
   layout.appendChild(card);
 }
 
+function AddMedicationToPresciptionObject()
+{
+   const medSelect = UI.AddNewPrecription.listMedications;
+    const catSelect = UI.AddNewPrecription.listCategories;
+    const formSelect = UI.AddNewPrecription.listMedicationForm;
+
+      const medOption  = medSelect.selectedOptions[0];
+    
+
+
+  const MedicationItem = {
+    id : 0 ,
+    prescriptionID : 0 ,
+    medicationID	:  Number(medOption.dataset.medicationId) ,
+dosage	: Number(UI.AddNewPrecription.txtDosage.value) ,
+frequncy : Number(UI.AddNewPrecription.txtFrequncy.value),
+startDate	: UI.AddNewPrecription.txtStartDate.value ,
+endDate : UI.AddNewPrecription.txtEndDate.value
+  }
+
+  if (!objPrescription.liDescribedMedications) {
+    throw new Error("Array doesnt exist")
+  }
+
+  objPrescription.liDescribedMedications.push(MedicationItem); 
+console.log(objPrescription.liDescribedMedications);
+
+}
+
 function AddCardToLayout()
 {
    const medSelect = UI.AddNewPrecription.listMedications;
@@ -262,6 +293,13 @@ renderMedicationCard(NewMedicationCardInfo);
 UI.AddNewPrecription.btnAddnewMedication.addEventListener("click" , (e) => {
   e.preventDefault();
 AddCardToLayout();
+AddMedicationToPresciptionObject();
+});
+
+
+UI.AddNewPrecription.btnSavePrescription.addEventListener("click" , (e) => {
+  e.preventDefault();
+  
 });
 
 document.addEventListener("DOMContentLoaded" , async function(){
