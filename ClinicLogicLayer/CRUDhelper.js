@@ -149,3 +149,63 @@ try {
         return null;
     }
 }
+
+export async function PostByAttribute(obj , ControllerName , endPoint , Attribute)
+{
+try {
+        const res = await fetch(`${API_Base}/${ControllerName}/${endPoint}/${Attribute}`,
+             {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify(obj)
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            console.log(`HTTP ${res.status}`);
+            return null;
+        }
+        return data;
+
+    } catch (e) {
+        console.log(`error ${e.message}`);
+        return null;
+    }
+}
+
+export async function PostForFile(ControllerName, endPoint, routeParam) {
+  try {
+    const url = `${API_Base}/${ControllerName}/${endPoint}/${encodeURIComponent(routeParam)}`;
+
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Accept": "application/pdf"   // ask for a PDF, NOT JSON
+        // no Content-Type, no body — the ID is in the route
+      }
+    });
+
+    if (!res.ok) {
+      // try to read error text, but don't assume JSON
+      const text = await res.text().catch(() => "");
+      console.log(`HTTP ${res.status} ${text}`);
+      return null;
+    }
+
+    const blob = await res.blob();
+
+    // filename from Content-Disposition if present, else fallback
+    const disposition = res.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i);
+    const fileName = match ? decodeURIComponent(match[1]) : "file.pdf";
+
+    return { blob, fileName };
+  } catch (e) {
+    console.log(`error ${e.message}`);
+    return null;
+  }
+}

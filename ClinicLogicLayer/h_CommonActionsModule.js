@@ -34,8 +34,36 @@ export async function AddNewMedicalRecord(aggregatedObj) {
 export async function addNewPrescription(PrescriptionObject)
 {
     try {
-       return await objCRUD.Post(PrescriptionObject , "Prescription" , "AddNewPrescription");
+       return await objCRUD.PostWithDataReturned(PrescriptionObject , "Prescription" , "AddNewPrescription");
     } catch (error) {
             throw new Error(error.message);
+    }
+}
+
+export async function DownloadPDF_PrescriptionFile(PrescriptionID)
+{
+    try {
+        const result = await objCRUD.PostForFile("Prescription" ,  "pdf",  PrescriptionID)
+
+         if (!result) {
+    throw new Error("Failed to generate prescription PDF.");
+  }
+
+  const { blob, fileName } = result;
+
+  // Trigger local save on the user's machine
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+
+  return { fileName };
+
+    } catch (error) {
+        throw new Error(error.message);
     }
 }

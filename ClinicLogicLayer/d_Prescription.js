@@ -8,6 +8,8 @@ const objDoctor = objCurrent.GetCurrent("current_loggedIn_User");
 const objAppointment = objCurrent.GetCurrent("SelectedAppointment");
 const objMedicalRecord = objCurrent.GetCurrent("MedicalRecord");
 
+let CurrentAddedPrescription = -1
+
 let objPrescription  = {
 prescriptionID : 0 ,
 medicalRecordID : objMedicalRecord.medicalRecordID ,
@@ -301,7 +303,8 @@ AddMedicationToPresciptionObject();
 
 UI.AddNewPrecription.btnSavePrescription.addEventListener("click" ,async (e) => {
   e.preventDefault();
-  if (await objActions.addNewPrescription(objPrescription) === true) {
+  CurrentAddedPrescription = await objActions.addNewPrescription(objPrescription);
+  if ( CurrentAddedPrescription > 0 ) {
     console.log("Prescription was added successfully")
   }
   else
