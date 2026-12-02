@@ -43,7 +43,7 @@ export async function addNewPrescription(PrescriptionObject)
 export async function DownloadPDF_PrescriptionFile(PrescriptionID)
 {
     try {
-        const result = await objCRUD.PostForFile("Prescription" ,  "pdf",  PrescriptionID)
+        const result = await objCRUD.PostForFile("Prescription" , "TurnPrescriptionToPdf_File",  PrescriptionID)
 
          if (!result) {
     throw new Error("Failed to generate prescription PDF.");

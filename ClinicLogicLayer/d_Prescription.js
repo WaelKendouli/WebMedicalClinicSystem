@@ -51,7 +51,8 @@ const UI = {
         btnConfirm : document.getElementById("btnConfirm") 
     } ,
     layout : {
-        medicationsLayout : document.getElementById("medicationsLayout")
+        medicationsLayout : document.getElementById("medicationsLayout") ,
+        btnDownload : document.getElementById("btnDownload")
     }
 }
 
@@ -312,6 +313,13 @@ UI.AddNewPrecription.btnSavePrescription.addEventListener("click" ,async (e) => 
     throw new Error("Adding new prescription has failed")    
   }
 });
+
+UI.layout.btnDownload.addEventListener("click" , async() => {
+
+  await objActions.DownloadPDF_PrescriptionFile(CurrentAddedPrescription);
+
+});
+
 
 document.addEventListener("DOMContentLoaded" , async function(){
    await Promise.allSettled([
