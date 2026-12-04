@@ -100,6 +100,64 @@ async function LoadScheduel()
     }
 }
 
+function CreateScheduleRequestObject() {
+    // 1. Get the values from the UI
+    const dayOfWeek = parseInt(UI.elements.selDays.value, 10);
+    const startTime = UI.elements.txtStart.value; 
+    const endTime = UI.elements.txtEnd.value;
+    const reason = UI.elements.txtReason.value.trim();
+    
+    
+    if (!startTime || !endTime) {
+        throw new Error("Please fill in both Start Time and End Time.");
+    }
+    if (!reason) {
+        throw new Error("Please provide a reason for the schedule edit.");
+    }
+    
+    
+    const formattedStart = startTime.length === 5 ? `${startTime}:00` : startTime;
+    const formattedEnd = endTime.length === 5 ? `${endTime}:00` : endTime;
+
+    
+    return {
+        reqID: 0, 
+        scheduleID: 0, 
+        doctorID: Doctor.doctorID, 
+        dayOfWeek: dayOfWeek,
+        startTime: formattedStart,
+        endTime: formattedEnd,
+        reason: reason
+    };
+}
+
+async function RequestNewScheduel()
+{
+     try {
+        objSpinner.ShowSpinner(UI.spinners.spnRequest);
+        const obj = CreateScheduleRequestObject();
+       if (await objActions.RequstEditingDoctorScheduel(obj)) {
+        console.log("Requst submitted successfully");
+       } 
+       else
+       {
+        console.log("Requst submition failed");
+       }
+
+    } catch (error) {
+        throw new Error(error.message);
+    }
+    finally {
+        objSpinner.HideSpinner(UI.spinners.spnRequest);
+    }
+}
+
+UI.buttons.btnRequest.addEventListener("click" , async () => {
+  await  RequestNewScheduel();
+})
+
 document.addEventListener("DOMContentLoaded", async () => {
     await LoadScheduel();
 });
+
+

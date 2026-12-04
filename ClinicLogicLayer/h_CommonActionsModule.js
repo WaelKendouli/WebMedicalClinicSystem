@@ -80,3 +80,16 @@ export async function GetDoctorSchedule(doctorID , RenderingFunction)
         throw new Error(error.message);
     }
 }
+
+export async function RequstEditingDoctorScheduel(RequstObj)
+{
+    try {
+        const res = await objCRUD.Post(RequstObj ,"Doctors","RequestEditingScheduel");
+        return res;
+    } catch (error) {
+        throw new Error(error.message);
+    }
+
+}
+
+
