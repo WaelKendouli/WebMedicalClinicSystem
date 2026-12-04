@@ -67,3 +67,16 @@ export async function DownloadPDF_PrescriptionFile(PrescriptionID)
         throw new Error(error.message);
     }
 }
+
+export async function GetDoctorSchedule(doctorID , RenderingFunction)
+{
+    try {
+      const res =  await objCRUD.GetByAttribute("Doctors","GetListOfScheduelByDoctorID" ,doctorID);
+      if (RenderingFunction !== null) {
+        RenderingFunction(res);
+      }
+        return res ;
+    } catch (error) {
+        throw new Error(error.message);
+    }
+}
