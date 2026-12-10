@@ -4,10 +4,11 @@ import * as objCurrentDoctor from '../../ClinicLogicLayer/CurrentObject.js'
 const Doctor = objCurrentDoctor.GetCurrent("current_loggedIn_User");
 
 export interface Prescription {
-    PrescriptionID: number;
-    MedicalRecordID: number;
-    PatientName: string | null;  
-    IssueDate: Date;            
+      prescriptionID: number;   // Lowercase 'p'
+    medicalRecordID: number;  // Lowercase 'm'
+    patientName: string | null;  // Lowercase 'p'
+    issueDate: string;        // Lowercase 'i' (Note: It arrives as a string, not a Date object)
+    liMedications: any[];            
 }
 
 /**
@@ -32,7 +33,7 @@ export function renderPrescriptions(prescriptions:Prescription[]) {
     // 3. Generate the HTML for all cards
     const cardsHtml = prescriptions.map(prescription => {
         // Format the date if needed (assuming IssueDate is a Date object or string)
-        const formattedDate = new Date(prescription.IssueDate).toISOString().split('T')[0];
+        const formattedDate = new Date(prescription.issueDate).toISOString().split('T')[0];
 
         return `
             <div class="col-12 col-lg-4">
@@ -41,15 +42,15 @@ export function renderPrescriptions(prescriptions:Prescription[]) {
                         <div class="d-flex mb-3 flex-column justify-content-center align-items-center">
                             ${fileIconSvg}
                             <div class="d-flex mb-3 justify-content-between align-content-center gap-4">
-                                <span class="text-black fw-bold">${prescription.PatientName || 'Unknown'}</span>
+                                <span class="text-black fw-bold">${prescription.patientName || 'Unknown'}</span>
                                 <span class="text-muted fw-bold">${formattedDate}</span>
                             </div>
                             <div class="d-flex mb-3 justify-content-between align-content-center gap-4">
-                                <button class="btn btn-primary text-light d-inline gap-1" onclick="handleDownload(${prescription.PrescriptionID})">
+                                <button class="btn btn-primary text-light d-inline gap-1" onclick="handleDownload(${prescription.prescriptionID})">
                                     ${downloadIconSvg}
                                     <span>Download</span>
                                 </button>
-                                <button class="btn btn-secondary d-inline gap-1" onclick="handleView(${prescription.PrescriptionID})">
+                                <button class="btn btn-secondary d-inline gap-1" onclick="handleView(${prescription.prescriptionID})">
                                     ${viewIconSvg}
                                     <span>View</span>
                                 </button>
@@ -69,6 +70,9 @@ export async function GetAllPrescriptionsForDoctor(DoctorID: number , RenderingF
     
     try {
         const ListOfPrescriptions = await obj_crud.GetByAttribute("Prescription" , "GetListOfPrescriptions" , DoctorID) as Prescription[];
+        if (ListOfPrescriptions === null) {
+            throw new Error("Error happend due to server respond");
+        }
         await RenderingFunction(ListOfPrescriptions)
 
     } catch (error) {
@@ -79,3 +83,6 @@ export async function GetAllPrescriptionsForDoctor(DoctorID: number , RenderingF
 
 }
 
+document.addEventListener("DOMContentLoaded" , async ()=> {
+    await GetAllPrescriptionsForDoctor(Doctor.doctorID , renderPrescriptions)
+})
