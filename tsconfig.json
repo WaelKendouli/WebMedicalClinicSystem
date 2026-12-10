@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES6",               // Or ES2020/ESNext depending on your browser support
+    "module": "ESNext",            // Crucial: keeps import/export syntax modern
+    "moduleResolution": "bundler",
+    "allowJs": true,               // <--- THIS IS THE MAGIC SWITCH
+    "checkJs": false,              // Set to true if you want TS to check your JS files (causes headaches, keep false for now)
+    "outDir": "./TypescriptOutput",            // Where compiled files go
+      "rootDir": "./",                // Ensure this matches your folder structure
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": [
+    "TypescriptModules/**/*" ,
+     "ClinicLogicLayer/**/*"                 
+  ]
+}
