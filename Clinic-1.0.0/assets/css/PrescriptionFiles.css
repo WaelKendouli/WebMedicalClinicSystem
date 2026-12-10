@@ -1,0 +1,13 @@
+
+.PrescriptionPage {
+    background-color: hsl(0, 0%, 100%);
+    border: 3px solid black;
+    width: 100px;
+    height: 200px;
+
+}
+
+.icon-size {
+    width: 200px;
+    height: auto; /* Keeps the aspect ratio perfect */
+  }
