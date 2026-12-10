@@ -1,0 +1,24 @@
+{
+  "name": "webclinicproject",
+  "version": "1.0.0",
+  "description": "��#\u0000 \u0000W\u0000e\u0000b\u0000M\u0000e\u0000d\u0000i\u0000c\u0000a\u0000l\u0000C\u0000l\u0000i\u0000n\u0000i\u0000c\u0000S\u0000y\u0000s\u0000t\u0000e\u0000m\u0000\r\u0000 \u0000",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WaelKendouli/WebMedicalClinicSystem.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/WaelKendouli/WebMedicalClinicSystem/issues"
+  },
+  "homepage": "https://github.com/WaelKendouli/WebMedicalClinicSystem#readme",
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
