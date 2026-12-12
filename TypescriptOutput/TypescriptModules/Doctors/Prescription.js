@@ -11,6 +11,149 @@ import * as obj_crud from '../../ClinicLogicLayer/CRUDhelper.js';
 import * as objCurrentDoctor from '../../ClinicLogicLayer/CurrentObject.js';
 import * as objActions from '../../ClinicLogicLayer/h_CommonActionsModule.js';
 const Doctor = objCurrentDoctor.GetCurrent("current_loggedIn_User");
+const medicationsLayout = document.getElementById("medicationsLayout");
+if (!medicationsLayout) {
+    throw new Error('Missing "#medicationsLayout" element');
+}
+function renderPrescriptionDetails(details) {
+    renderGeneralInfoCard(details.personalData, medicationsLayout);
+    details.liMedications.forEach(med => {
+        renderMedicationCard(med);
+    });
+}
+function createInfoRow(label, value, valueId) {
+    const row = document.createElement('div');
+    row.className = 'd-flex flex-row flex-wrap gap-2';
+    const labelEl = document.createElement('div');
+    labelEl.className = 'card-text';
+    labelEl.textContent = label;
+    const valueEl = document.createElement('div');
+    valueEl.id = valueId;
+    valueEl.className = 'card-text text-muted';
+    valueEl.textContent = value || '—';
+    row.append(labelEl, valueEl);
+    return row;
+}
+function padTwoDigits(value) {
+    return value < 10 ? `0${value}` : `${value}`;
+}
+function formatIssueDate(isoDate) {
+    if (!isoDate)
+        return '—';
+    const date = new Date(isoDate);
+    if (Number.isNaN(date.getTime()))
+        return isoDate;
+    const year = date.getFullYear();
+    const month = padTwoDigits(date.getMonth() + 1);
+    const day = padTwoDigits(date.getDate());
+    return `${year}/${month}/${day}`;
+}
+export function renderGeneralInfoCard(info, container) {
+    const card = document.createElement('div');
+    card.className = 'card my-4 text-center';
+    card.dataset.prescriptionId = String(info.prescriptionID);
+    const title = document.createElement('h4');
+    title.className = 'card-title';
+    title.textContent = 'Generale Informations';
+    const body = document.createElement('div');
+    body.className = 'card-body';
+    const row = document.createElement('div');
+    row.className = 'row';
+    // Left column (vitals & issue date)
+    const leftCol = document.createElement('div');
+    leftCol.className = 'col-12 col-lg-6';
+    leftCol.append(createInfoRow('Issue Date :', formatIssueDate(info.issueDate), 'giIssueDate'), createInfoRow('Height :', info.height ? `${info.height} cm` : '—', 'giHeight'), createInfoRow('Blood pressure :', info.bloodPressure, 'giBlood'), createInfoRow('Temperature :', info.temperature, 'giTempreture'), createInfoRow('Plus :', info.pulse, 'giPlus'));
+    // Right column (doctor & patient)
+    const rightCol = document.createElement('div');
+    rightCol.className = 'col-12 col-lg-6';
+    rightCol.append(createInfoRow('Doctor :', info.doctorName, 'giDoctorName'), createInfoRow('Patient :', info.patientName, 'giPatient'));
+    row.append(leftCol, rightCol);
+    body.appendChild(row);
+    card.append(title, body);
+    container === null || container === void 0 ? void 0 : container.appendChild(card);
+    return card;
+}
+function renderMedicationCard(med) {
+    var _a, _b, _c;
+    const layout = medicationsLayout;
+    if (!layout) {
+        throw new Error('Missing "#medicationsLayout" element');
+    }
+    const card = document.createElement('div');
+    card.className = 'card my-4 text-center';
+    card.dataset.medicationId = String(med.id);
+    const title = document.createElement('h4');
+    title.className = 'card-title my-2';
+    title.textContent = med.medicationName || 'Medication Name';
+    const subtitle = document.createElement('h6');
+    subtitle.className = 'card-subtitle text-muted my-2';
+    subtitle.textContent = med.categoryName || 'Medication Category';
+    const body = document.createElement('div');
+    body.className = 'card-body';
+    const outerFlex = document.createElement('div');
+    outerFlex.className = 'd-flex flex-column flex-wrap gy-4';
+    // --- Dates row ---
+    const datesRow = document.createElement('div');
+    datesRow.className = 'd-md-block d-lg-inline gap-5 my-3';
+    const startLabel = document.createElement('span');
+    startLabel.className = 'card-text fw-bold';
+    startLabel.textContent = 'Start Date :';
+    const startValue = document.createElement('span');
+    startValue.className = 'card-text px-4 text-muted';
+    startValue.textContent = med.startDate || '—';
+    const endLabel = document.createElement('span');
+    endLabel.className = 'card-text fw-bold';
+    endLabel.textContent = 'End Date :';
+    const endValue = document.createElement('span');
+    endValue.className = 'card-text px-4 text-muted';
+    endValue.textContent = med.endDate || '—';
+    datesRow.append(startLabel, startValue, endLabel, endValue);
+    // --- Dosage / Frequency / Strength row ---
+    const midRow = document.createElement('div');
+    midRow.className = 'd-flex flex-row my-4 justify-content-between align-content-center flex-wrap';
+    const dosageBlock = document.createElement('div');
+    dosageBlock.className = 'd-inline g-2';
+    const dosageLabel = document.createElement('span');
+    dosageLabel.className = 'card-text fw-bold';
+    dosageLabel.textContent = 'Dosage :';
+    const dosageValue = document.createElement('span');
+    dosageValue.className = 'card-text px-4 text-muted';
+    dosageValue.textContent = (_a = med.dosage) !== null && _a !== void 0 ? _a : '—';
+    dosageBlock.append(dosageLabel, dosageValue);
+    const freqBlock = document.createElement('div');
+    freqBlock.className = 'd-inline g-2';
+    const freqLabel = document.createElement('span');
+    freqLabel.className = 'card-text fw-bold';
+    freqLabel.textContent = 'Frequency :';
+    const freqValue = document.createElement('span');
+    freqValue.className = 'card-text px-4 text-muted';
+    freqValue.textContent = (_b = med.frequancy) !== null && _b !== void 0 ? _b : '—';
+    freqBlock.append(freqLabel, freqValue);
+    const strengthBlock = document.createElement('div');
+    strengthBlock.className = 'd-inline gx-4';
+    const strengthLabel = document.createElement('span');
+    strengthLabel.className = 'card-text fw-bold';
+    strengthLabel.textContent = 'Strength :';
+    const strengthValue = document.createElement('span');
+    strengthValue.className = 'card-text px-4 text-muted';
+    strengthValue.textContent = (_c = med.strength) !== null && _c !== void 0 ? _c : '—';
+    strengthBlock.append(strengthLabel, strengthValue);
+    midRow.append(dosageBlock, freqBlock, strengthBlock);
+    // --- Form row ---
+    const formRow = document.createElement('div');
+    formRow.className = 'd-inline gx-4';
+    const formLabel = document.createElement('span');
+    formLabel.className = 'card-text fw-bold';
+    formLabel.textContent = 'Medication Form :';
+    const formValue = document.createElement('span');
+    formValue.className = 'card-text px-4 text-muted';
+    formValue.textContent = med.formName || '—';
+    formRow.append(formLabel, formValue);
+    outerFlex.append(datesRow, midRow, formRow);
+    body.appendChild(outerFlex);
+    card.append(title, subtitle, body);
+    layout.appendChild(card);
+}
 /**
  * Renders a list of prescription cards into the #prescriptionLayout container.
  * @param {Array} prescriptions - Array of prescription objects.
@@ -88,7 +231,7 @@ export function renderPrescriptions(prescriptions) {
         // View Button
         const viewBtn = document.createElement("button");
         viewBtn.className = "btn btn-secondary d-inline gap-1";
-        //  viewBtn.onclick = () => handleView(prescription.prescriptionID); // Attach event directly
+        viewBtn.onclick = () => handleView(prescription.prescriptionID); // Attach event directly
         viewBtn.appendChild(parseSvg(viewIconSvg));
         const viewText = document.createElement("span");
         viewText.textContent = "View";
@@ -121,10 +264,35 @@ export function GetAllPrescriptionsForDoctor(DoctorID, RenderingFunction) {
         }
     });
 }
+export function LoadPrescriptionDetail(PrescriptionID, RenderingFunction) {
+    return __awaiter(this, void 0, void 0, function* () {
+        try {
+            const data = yield obj_crud.GetByAttribute("Prescription", "GetPerscriptionDetailes", PrescriptionID);
+            RenderingFunction(data);
+        }
+        catch (error) {
+            if (error) {
+                console.error(error);
+            }
+        }
+    });
+}
 function handleDownload(prescriptionID) {
     return __awaiter(this, void 0, void 0, function* () {
         try {
             yield objActions.DownloadPDF_PrescriptionFile(prescriptionID);
+        }
+        catch (error) {
+            if (error) {
+                console.error(error);
+            }
+        }
+    });
+}
+function handleView(prescriptionID) {
+    return __awaiter(this, void 0, void 0, function* () {
+        try {
+            yield LoadPrescriptionDetail(prescriptionID, renderPrescriptionDetails);
         }
         catch (error) {
             if (error) {

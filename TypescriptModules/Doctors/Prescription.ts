@@ -2,8 +2,7 @@ import * as obj_crud from '../../ClinicLogicLayer/CRUDhelper.js'
 import * as objCurrentDoctor from '../../ClinicLogicLayer/CurrentObject.js' 
 import * as objActions from '../../ClinicLogicLayer/h_CommonActionsModule.js' 
 
-
-const Doctor = objCurrentDoctor.GetCurrent("current_loggedIn_User");
+ const Doctor = objCurrentDoctor.GetCurrent("current_loggedIn_User");
 
 export interface Prescription {
       prescriptionID: number;   // Lowercase 'p'
@@ -12,6 +11,251 @@ export interface Prescription {
     issueDate: string;        // Lowercase 'i' (Note: It arrives as a string, not a Date object)
     liMedications: any[];            
 }
+
+export interface PriscriptionMedicalInfoDTO {
+    prescriptionID: number;
+    medicationID: string;
+    dosage: string;
+    frequancy: string;
+    startDate: string;
+    endDate: string;
+    id: string;
+    medicationName: string;
+    strength: string;
+    categoryName: string;
+    formName: string;
+}
+
+export interface PrescriptionPersonalInfoDTO {
+    prescriptionID: number;
+    patientName: string;
+    doctorName: string;
+    issueDate: string;
+    description: string;
+    weight: string;
+    height: string;
+    pulse: string;
+    temperature: string;
+    bloodPressure: string;
+}
+
+export interface PrescriptionViewDTO {
+    personalData: PrescriptionPersonalInfoDTO;
+    liMedications: PriscriptionMedicalInfoDTO[];
+}
+
+
+const medicationsLayout = document.getElementById("medicationsLayout");
+const Diag = document.getElementById("diagView"); 
+if (!Diag) {
+    throw new Error('Missing "#medicationsLayout" element');
+}
+if (!medicationsLayout) {
+    throw new Error('Missing "#medicationsLayout" element');
+}
+
+/*function openModal(modalId: string) {
+  const modalEl = document.getElementById(modalId);
+  if (!modalEl) return;
+
+  const modal = Modal.getOrCreateInstance(modalEl);
+  modal.show();
+}*/
+
+
+
+function renderPrescriptionDetails(details : PrescriptionViewDTO)
+{
+    renderGeneralInfoCard(details.personalData , medicationsLayout);
+    details.liMedications.forEach( med => {
+        renderMedicationCard(med)
+    }
+    )
+}
+
+function createInfoRow(label: string, value: string, valueId: string): HTMLDivElement {
+    const row = document.createElement('div');
+    row.className = 'd-flex flex-row flex-wrap gap-2';
+
+    const labelEl = document.createElement('div');
+    labelEl.className = 'card-text';
+    labelEl.textContent = label;
+
+    const valueEl = document.createElement('div');
+    valueEl.id = valueId;
+    valueEl.className = 'card-text text-muted';
+    valueEl.textContent = value || '—';
+
+    row.append(labelEl, valueEl);
+    return row;
+}
+
+function padTwoDigits(value: number): string {
+    return value < 10 ? `0${value}` : `${value}`;
+}
+
+function formatIssueDate(isoDate: string): string {
+    if (!isoDate) return '—';
+    const date = new Date(isoDate);
+    if (Number.isNaN(date.getTime())) return isoDate;
+
+    const year = date.getFullYear();
+    const month = padTwoDigits(date.getMonth() + 1);
+    const day = padTwoDigits(date.getDate());
+    return `${year}/${month}/${day}`;
+}
+
+export function renderGeneralInfoCard(
+    info: PrescriptionPersonalInfoDTO,
+    container?: HTMLElement | null
+): HTMLDivElement {
+    const card = document.createElement('div');
+    card.className = 'card my-4 text-center';
+    card.dataset.prescriptionId = String(info.prescriptionID);
+
+    const title = document.createElement('h4');
+    title.className = 'card-title';
+    title.textContent = 'Generale Informations';
+
+    const body = document.createElement('div');
+    body.className = 'card-body';
+
+    const row = document.createElement('div');
+    row.className = 'row';
+
+    // Left column (vitals & issue date)
+    const leftCol = document.createElement('div');
+    leftCol.className = 'col-12 col-lg-6';
+    leftCol.append(
+        createInfoRow('Issue Date :', formatIssueDate(info.issueDate), 'giIssueDate'),
+        createInfoRow('Height :', info.height ? `${info.height} cm` : '—', 'giHeight'),
+        createInfoRow('Blood pressure :', info.bloodPressure, 'giBlood'),
+        createInfoRow('Temperature :', info.temperature, 'giTempreture'),
+        createInfoRow('Plus :', info.pulse, 'giPlus')
+    );
+
+    // Right column (doctor & patient)
+    const rightCol = document.createElement('div');
+    rightCol.className = 'col-12 col-lg-6';
+    rightCol.append(
+        createInfoRow('Doctor :', info.doctorName, 'giDoctorName'),
+        createInfoRow('Patient :', info.patientName, 'giPatient')
+    );
+
+    row.append(leftCol, rightCol);
+    body.appendChild(row);
+    card.append(title, body);
+
+    container?.appendChild(card);
+    return card;
+}
+
+function renderMedicationCard(med: PriscriptionMedicalInfoDTO): void {
+  
+    const layout = medicationsLayout;
+    if (!layout) {
+    throw new Error('Missing "#medicationsLayout" element');
+}
+
+    const card = document.createElement('div');
+    card.className = 'card my-4 text-center';
+    card.dataset.medicationId = String(med.id);
+
+    const title = document.createElement('h4');
+    title.className = 'card-title my-2';
+    title.textContent = med.medicationName || 'Medication Name';
+
+    const subtitle = document.createElement('h6');
+    subtitle.className = 'card-subtitle text-muted my-2';
+    subtitle.textContent = med.categoryName || 'Medication Category';
+
+    const body = document.createElement('div');
+    body.className = 'card-body';
+
+    const outerFlex = document.createElement('div');
+    outerFlex.className = 'd-flex flex-column flex-wrap gy-4';
+
+    // --- Dates row ---
+    const datesRow = document.createElement('div');
+    datesRow.className = 'd-md-block d-lg-inline gap-5 my-3';
+
+    const startLabel = document.createElement('span');
+    startLabel.className = 'card-text fw-bold';
+    startLabel.textContent = 'Start Date :';
+
+    const startValue = document.createElement('span');
+    startValue.className = 'card-text px-4 text-muted';
+    startValue.textContent = med.startDate || '—';
+
+    const endLabel = document.createElement('span');
+    endLabel.className = 'card-text fw-bold';
+    endLabel.textContent = 'End Date :';
+
+    const endValue = document.createElement('span');
+    endValue.className = 'card-text px-4 text-muted';
+    endValue.textContent = med.endDate || '—';
+
+    datesRow.append(startLabel, startValue, endLabel, endValue);
+
+    // --- Dosage / Frequency / Strength row ---
+    const midRow = document.createElement('div');
+    midRow.className = 'd-flex flex-row my-4 justify-content-between align-content-center flex-wrap';
+
+    const dosageBlock = document.createElement('div');
+    dosageBlock.className = 'd-inline g-2';
+    const dosageLabel = document.createElement('span');
+    dosageLabel.className = 'card-text fw-bold';
+    dosageLabel.textContent = 'Dosage :';
+    const dosageValue = document.createElement('span');
+    dosageValue.className = 'card-text px-4 text-muted';
+    dosageValue.textContent = med.dosage ?? '—';
+    dosageBlock.append(dosageLabel, dosageValue);
+
+    const freqBlock = document.createElement('div');
+    freqBlock.className = 'd-inline g-2';
+    const freqLabel = document.createElement('span');
+    freqLabel.className = 'card-text fw-bold';
+    freqLabel.textContent = 'Frequency :';
+    const freqValue = document.createElement('span');
+    freqValue.className = 'card-text px-4 text-muted';
+    freqValue.textContent = med.frequancy ?? '—';
+    freqBlock.append(freqLabel, freqValue);
+
+    const strengthBlock = document.createElement('div');
+    strengthBlock.className = 'd-inline gx-4';
+    const strengthLabel = document.createElement('span');
+    strengthLabel.className = 'card-text fw-bold';
+    strengthLabel.textContent = 'Strength :';
+    const strengthValue = document.createElement('span');
+    strengthValue.className = 'card-text px-4 text-muted';
+    strengthValue.textContent = med.strength ?? '—';
+    strengthBlock.append(strengthLabel, strengthValue);
+
+    midRow.append(dosageBlock, freqBlock, strengthBlock);
+
+    // --- Form row ---
+    const formRow = document.createElement('div');
+    formRow.className = 'd-inline gx-4';
+
+    const formLabel = document.createElement('span');
+    formLabel.className = 'card-text fw-bold';
+    formLabel.textContent = 'Medication Form :';
+
+    const formValue = document.createElement('span');
+    formValue.className = 'card-text px-4 text-muted';
+    formValue.textContent = med.formName || '—';
+
+    formRow.append(formLabel, formValue);
+
+    outerFlex.append(datesRow, midRow, formRow);
+    body.appendChild(outerFlex);
+
+
+    card.append(title, subtitle, body);
+    layout.appendChild(card);
+}
+
+
 
 /**
  * Renders a list of prescription cards into the #prescriptionLayout container.
@@ -111,7 +355,7 @@ export function renderPrescriptions(prescriptions: Prescription[]) {
         // View Button
         const viewBtn = document.createElement("button");
         viewBtn.className = "btn btn-secondary d-inline gap-1";
-      //  viewBtn.onclick = () => handleView(prescription.prescriptionID); // Attach event directly
+        viewBtn.onclick = () => handleView(prescription.prescriptionID); // Attach event directly
         viewBtn.appendChild(parseSvg(viewIconSvg));
 
         const viewText = document.createElement("span");
@@ -150,10 +394,32 @@ export async function GetAllPrescriptionsForDoctor(DoctorID: number , RenderingF
 
 }
 
+export async function LoadPrescriptionDetail(PrescriptionID: number , RenderingFunction: (data: PrescriptionViewDTO) => void) {
+    try {
+      const data : PrescriptionViewDTO =  await obj_crud.GetByAttribute( "Prescription","GetPerscriptionDetailes" , PrescriptionID);
+      RenderingFunction(data);
+    } catch (error) {
+        if (error as Error) {
+            console.error(error)
+        }
+    }
+} 
+
+
 async function handleDownload(prescriptionID:number)
 {
     try {
         await objActions.DownloadPDF_PrescriptionFile(prescriptionID)
+    } catch (error) {
+        if (error as Error) {
+            console.error(error);
+        }
+    }
+}
+
+async function  handleView(prescriptionID:number) {
+    try {
+        await LoadPrescriptionDetail(prescriptionID , renderPrescriptionDetails);
     } catch (error) {
         if (error as Error) {
             console.error(error);
