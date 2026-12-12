@@ -20,5 +20,8 @@
   "homepage": "https://github.com/WaelKendouli/WebMedicalClinicSystem#readme",
   "devDependencies": {
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.9"
   }
 }
