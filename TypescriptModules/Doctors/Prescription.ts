@@ -2,6 +2,16 @@ import * as obj_crud from '../../ClinicLogicLayer/CRUDhelper.js'
 import * as objCurrentDoctor from '../../ClinicLogicLayer/CurrentObject.js' 
 import * as objActions from '../../ClinicLogicLayer/h_CommonActionsModule.js' 
 
+declare global {
+  interface Window {
+    bootstrap?: {
+      Modal: {
+        getOrCreateInstance(element: Element): { show(): void };
+      };
+    };
+  }
+}
+
  const Doctor = objCurrentDoctor.GetCurrent("current_loggedIn_User");
 
 export interface Prescription {
@@ -54,13 +64,20 @@ if (!medicationsLayout) {
     throw new Error('Missing "#medicationsLayout" element');
 }
 
-/*function openModal(modalId: string) {
+function openModal(modalId: string) {
   const modalEl = document.getElementById(modalId);
-  if (!modalEl) return;
+  if (!modalEl) {
+    throw new Error('Missing dialog element');
+  }
 
-  const modal = Modal.getOrCreateInstance(modalEl);
+  const ModalClass = window.bootstrap?.Modal;
+  if (!ModalClass) {
+    throw new Error('Bootstrap Modal is not loaded');
+  }
+
+  const modal = ModalClass.getOrCreateInstance(modalEl);
   modal.show();
-}*/
+}
 
 
 
@@ -109,6 +126,7 @@ export function renderGeneralInfoCard(
     info: PrescriptionPersonalInfoDTO,
     container?: HTMLElement | null
 ): HTMLDivElement {
+    
     const card = document.createElement('div');
     card.className = 'card my-4 text-center';
     card.dataset.prescriptionId = String(info.prescriptionID);
@@ -156,7 +174,6 @@ function renderMedicationCard(med: PriscriptionMedicalInfoDTO): void {
     if (!layout) {
     throw new Error('Missing "#medicationsLayout" element');
 }
-
     const card = document.createElement('div');
     card.className = 'card my-4 text-center';
     card.dataset.medicationId = String(med.id);
@@ -419,6 +436,10 @@ async function handleDownload(prescriptionID:number)
 
 async function  handleView(prescriptionID:number) {
     try {
+        openModal("diagView");
+        if (medicationsLayout !== null) {
+            medicationsLayout.innerHTML ='';
+        }
         await LoadPrescriptionDetail(prescriptionID , renderPrescriptionDetails);
     } catch (error) {
         if (error as Error) {

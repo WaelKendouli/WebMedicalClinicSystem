@@ -12,8 +12,25 @@ import * as objCurrentDoctor from '../../ClinicLogicLayer/CurrentObject.js';
 import * as objActions from '../../ClinicLogicLayer/h_CommonActionsModule.js';
 const Doctor = objCurrentDoctor.GetCurrent("current_loggedIn_User");
 const medicationsLayout = document.getElementById("medicationsLayout");
+const Diag = document.getElementById("diagView");
+if (!Diag) {
+    throw new Error('Missing "#medicationsLayout" element');
+}
 if (!medicationsLayout) {
     throw new Error('Missing "#medicationsLayout" element');
+}
+function openModal(modalId) {
+    var _a;
+    const modalEl = document.getElementById(modalId);
+    if (!modalEl) {
+        throw new Error('Missing dialog element');
+    }
+    const ModalClass = (_a = window.bootstrap) === null || _a === void 0 ? void 0 : _a.Modal;
+    if (!ModalClass) {
+        throw new Error('Bootstrap Modal is not loaded');
+    }
+    const modal = ModalClass.getOrCreateInstance(modalEl);
+    modal.show();
 }
 function renderPrescriptionDetails(details) {
     renderGeneralInfoCard(details.personalData, medicationsLayout);
@@ -292,6 +309,10 @@ function handleDownload(prescriptionID) {
 function handleView(prescriptionID) {
     return __awaiter(this, void 0, void 0, function* () {
         try {
+            openModal("diagView");
+            if (medicationsLayout !== null) {
+                medicationsLayout.innerHTML = '';
+            }
             yield LoadPrescriptionDetail(prescriptionID, renderPrescriptionDetails);
         }
         catch (error) {
